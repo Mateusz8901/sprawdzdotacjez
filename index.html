@@ -827,6 +827,7 @@
         <div class="consent-item">
           <input type="checkbox" id="consent2" />
           <label for="consent2">
+            <strong>Zgoda na przetwarzanie danych *</strong><br>
             Wyrażam zgodę na przetwarzanie moich danych osobowych przez SprawdzDotacje.pl w celu przygotowania analizy dotacji OZE. Zgoda dobrowolna, odwołalna w każdej chwili.
           </label>
         </div>
@@ -1176,7 +1177,8 @@
     try {
       await fetch(WEBHOOK_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
         body: JSON.stringify(data)
       });
     } catch(e) { console.log('Webhook error:', e); }

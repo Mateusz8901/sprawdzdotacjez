@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SprawdzDotacje.pl – Kalkulator dotacji OZE 2026</title>
+  <meta name="description" content="Sprawdź w 2 minuty ile dotacji dostaniesz na magazyn energii w 2026 roku. Niezależna analiza – bez sprzedawców." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0f1f3d;
+      --navy-light: #1a3260;
+      --green: #1a7a4a;
+      --green-light: #22a060;
+      --green-pale: #e8f5ee;
+      --accent: #f0c040;
+      --text: #1a1a2e;
+      --text-muted: #5a6480;
+      --border: #d8e0f0;
+      --white: #ffffff;
+      --bg: #f4f7ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      background: var(--navy);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--white);
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--accent); }
+    .badge-nav {
+      font-size: 0.7rem;
+      background: var(--green);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: white;
+      padding: 48px 24px 64px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -20%;
+      width: 60%;
+      height: 200%;
+      background: radial-gradient(ellipse, rgba(26,122,74,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(240,192,64,0.15);
+      border: 1px solid rgba(240,192,64,0.4);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      line-height: 1.2;
+      margin-bottom: 16px;
+      max-width: 580px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .hero p {
+      color: rgba(255,255,255,0.75);
+      font-size: 1rem;
+      max-width: 480px;
+      margin: 0 auto 32px;
+      line-height: 1.6;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.6);
+      margin-top: 2px;
+    }
+
+    /* KALKULATOR */
+    .calc-wrapper {
+      max-width: 600px;
+      margin: -32px auto 48px;
+      padding: 0 16px;
+      position: relative;
+      z-index: 10;
+    }
+    .calc-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(15,31,61,0.15);
+      overflow: hidden;
+    }
+
+    /* PROGRESS */
+    .progress-header {
+      background: var(--navy);
+      padding: 20px 24px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+    }
+    .progress-label strong { color: white; }
+    .progress-bar-bg {
+      background: rgba(255,255,255,0.15);
+      border-radius: 10px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, var(--green), var(--accent));
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+    .steps-dots {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+    .step-dot {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.4);
+      text-align: center;
+      flex: 1;
+      position: relative;
+    }
+    .step-dot.active { color: white; }
+    .step-dot.done { color: var(--accent); }
+
+    /* STEPS */
+    .step { display: none; padding: 28px 24px; }
+    .step.active { display: block; }
+
+    .step-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+    .step-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    /* OPCJE WYBORU */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .option-btn {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 12px;
+      background: white;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .option-btn:hover { border-color: var(--green); background: var(--green-pale); }
+    .option-btn.selected {
+      border-color: var(--green);
+      background: var(--green-pale);
+      color: var(--green);
+      font-weight: 500;
+    }
+    .option-icon { font-size: 1.4rem; display: block; margin-bottom: 6px; }
+    .option-label { font-size: 0.85rem; line-height: 1.3; }
+
+    /* SLIDER */
+    .slider-group { margin-bottom: 24px; }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .slider-label span { font-size: 0.85rem; color: var(--text-muted); }
+    .slider-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    input[type=range] {
+      width: 100%;
+      -webkit-appearance: none;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border);
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--green);
+      cursor: pointer;
+      border: 3px solid white;
+      box-shadow: 0 2px 8px rgba(26,122,74,0.4);
+    }
+    .slider-hints {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+    .slider-hints span { font-size: 0.7rem; color: var(--text-muted); }
+
+    /* CHECKBOXY URZĄDZEŃ */
+    .devices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .device-btn {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .device-btn:hover { border-color: var(--green); }
+    .device-btn.selected {
+      border-color: var(--green);
+      background: var(--green-pale);
+      color: var(--green);
+    }
+    .device-icon { font-size: 1.1rem; }
+
+    /* FORMULARZ */
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .form-group input {
+      width: 100%;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .form-group input:focus { border-color: var(--green); }
+    .form-group input.error { border-color: #e53935; }
+
+    .consent-box {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .consent-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .consent-item:last-child { margin-bottom: 0; }
+    .consent-item input[type=checkbox] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: var(--green);
+    }
+    .consent-item label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      cursor: pointer;
+    }
+    .consent-item label strong { color: var(--text); }
+
+    /* PRZYCISKI */
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--green), var(--green-light));
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: 'Syne', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(26,122,74,0.3); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      width: 100%;
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-top: 8px;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .btn-secondary:hover { color: var(--navy); }
+
+    /* LOADING */
+    .loading-screen {
+      display: none;
+      padding: 48px 24px;
+      text-align: center;
+    }
+    .loading-screen.active { display: block; }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid var(--border);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .loading-sub { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* WYNIKI */
+    .results-screen {
+      display: none;
+    }
+    .results-screen.active { display: block; }
+    .results-header {
+      background: linear-gradient(135deg, var(--green), var(--navy));
+      padding: 28px 24px;
+      color: white;
+      text-align: center;
+    }
+    .results-header .check {
+      width: 52px;
+      height: 52px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin: 0 auto 14px;
+    }
+    .results-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .results-sub { font-size: 0.85rem; opacity: 0.8; }
+
+    .results-body { padding: 24px; }
+
+    .result-card {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .result-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .result-icon.green { background: var(--green-pale); }
+    .result-icon.yellow { background: #fff8e1; }
+    .result-icon.blue { background: #e3f2fd; }
+    .result-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 2px; }
+    .result-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .result-value.highlight { color: var(--green); }
+    .result-note { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+    .roi-compare {
+      background: var(--navy);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .roi-item { text-align: center; }
+    .roi-label { font-size: 0.72rem; color: rgba(255,255,255,0.6); margin-bottom: 4px; }
+    .roi-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: white;
+    }
+    .roi-val.accent { color: var(--accent); }
+    .roi-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.3);
+      font-size: 1.2rem;
+    }
+
+    .qualify-badge {
+      background: var(--green-pale);
+      border: 1px solid rgba(26,122,74,0.2);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .qualify-badge .q-icon { font-size: 1.3rem; }
+    .qualify-badge .q-text { font-size: 0.82rem; color: var(--green); font-weight: 500; line-height: 1.4; }
+
+    .cta-section { text-align: center; }
+    .cta-section p { font-size: 0.82rem; color: var(--text-muted); margin-top: 10px; line-height: 1.5; }
+
+    /* SEKCJA INFO */
+    .info-section {
+      max-width: 600px;
+      margin: 0 auto 48px;
+      padding: 0 16px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .info-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15,31,61,0.06);
+    }
+    .info-icon { font-size: 1.5rem; margin-bottom: 10px; }
+    .info-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .info-text { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+
+    .trust-bar {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15,31,61,0.06);
+      margin-bottom: 24px;
+    }
+    .trust-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .trust-items {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .trust-item {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--navy);
+      color: rgba(255,255,255,0.5);
+      text-align: center;
+      padding: 24px;
+      font-size: 0.75rem;
+      line-height: 1.8;
+    }
+    footer strong { color: rgba(255,255,255,0.8); }
+
+    /* FOMO BAR */
+    .fomo-bar {
+      background: var(--accent);
+      color: var(--navy);
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .fomo-bar .dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; display: inline-block; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    @media (max-width: 480px) {
+      .options-grid { grid-template-columns: 1fr 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+      .roi-compare { grid-template-columns: 1fr; }
+      .roi-divider { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- FOMO BAR -->
+<div class="fomo-bar">
+  <span class="dot"></span>
+  Program PME 2026 — budżet 335 mln zł. Sprawdź czy się kwalifikujesz →
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Sprawdź<span>Dotacje</span>.pl</div>
+  <div class="badge-nav">🔒 Niezależne narzędzie</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">🇵🇱 Program dotacji 2026 · Aktualne dane NFOŚiGW</div>
+  <h1>Sprawdź ile dostaniesz,<br /><em>zanim zadzwoni sprzedawca</em></h1>
+  <p>Niezależny kalkulator dotacji na magazyn energii. Bez zobowiązań. Bez agentów. Tylko twoje liczby.</p>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-val">do 16 000 zł</div>
+      <div class="stat-label">dotacja na magazyn</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">2 min</div>
+      <div class="stat-label">czas analizy</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">bezpłatnie</div>
+      <div class="stat-label">zawsze i dla każdego</div>
+    </div>
+  </div>
+</div>
+
+<!-- KALKULATOR -->
+<div class="calc-wrapper">
+  <div class="calc-card">
+
+    <!-- PROGRESS -->
+    <div class="progress-header">
+      <div class="progress-label">
+        <span>Twój audyt dotacji</span>
+        <strong id="progressText">Krok 1 z 4</strong>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar" style="width: 25%"></div>
+      </div>
+      <div class="steps-dots">
+        <div class="step-dot active" id="dot1">Instalacja</div>
+        <div class="step-dot" id="dot2">Zużycie</div>
+        <div class="step-dot" id="dot3">Dom</div>
+        <div class="step-dot" id="dot4">Kontakt</div>
+      </div>
+    </div>
+
+    <!-- KROK 1 -->
+    <div class="step active" id="step1">
+      <div class="step-title">Czy masz fotowoltaikę?</div>
+      <div class="step-subtitle">Wysokość dotacji zależy od Twojej istniejącej instalacji PV.</div>
+
+      <div class="options-grid" id="pvStatus">
+        <button class="option-btn" data-value="yes" onclick="selectOption(this, 'pvStatus')">
+          <span class="option-icon">☀️</span>
+          <span class="option-label">Tak, mam PV</span>
+        </button>
+        <button class="option-btn" data-value="no" onclick="selectOption(this, 'pvStatus')">
+          <span class="option-icon">🏠</span>
+          <span class="option-label">Jeszcze nie</span>
+        </button>
+        <button class="option-btn" data-value="planning" onclick="selectOption(this, 'pvStatus')">
+          <span class="option-icon">📋</span>
+          <span class="option-label">Planuję montaż</span>
+        </button>
+        <button class="option-btn" data-value="unsure" onclick="selectOption(this, 'pvStatus')">
+          <span class="option-icon">❓</span>
+          <span class="option-label">Nie jestem pewien</span>
+        </button>
+      </div>
+
+      <div id="pvPowerGroup" style="display:none;">
+        <div class="slider-group">
+          <div class="slider-label">
+            <span>Moc instalacji PV</span>
+            <div class="slider-val"><span id="pvPowerVal">6</span> kWp</div>
+          </div>
+          <input type="range" min="2" max="20" value="6" step="0.5"
+            oninput="document.getElementById('pvPowerVal').textContent=this.value; calcData.pvPower=parseFloat(this.value)">
+          <div class="slider-hints"><span>2 kWp</span><span>20 kWp</span></div>
+        </div>
+
+        <div class="step-subtitle" style="margin-bottom:12px;">System rozliczeń:</div>
+        <div class="options-grid" id="billingSystem">
+          <button class="option-btn" data-value="net-billing" onclick="selectOption(this, 'billingSystem')">
+            <span class="option-icon">📊</span>
+            <span class="option-label">Net-billing<br><small style="color:#999;font-size:0.7rem">po 2022</small></span>
+          </button>
+          <button class="option-btn" data-value="net-metering" onclick="selectOption(this, 'billingSystem')">
+            <span class="option-icon">⚡</span>
+            <span class="option-label">Net-metering<br><small style="color:#999;font-size:0.7rem">przed 2022</small></span>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="nextStep(1)">
+        Dalej <span>→</span>
+      </button>
+    </div>
+
+    <!-- KROK 2 -->
+    <div class="step" id="step2">
+      <div class="step-title">Twoje zużycie energii</div>
+      <div class="step-subtitle">Na podstawie rachunku wyliczymy roczne oszczędności i dopasujemy pojemność magazynu.</div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Średni miesięczny rachunek za prąd</span>
+          <div class="slider-val"><span id="billVal">350</span> zł</div>
+        </div>
+        <input type="range" min="80" max="1000" value="350" step="10"
+          oninput="document.getElementById('billVal').textContent=this.value; calcData.monthlyBill=parseInt(this.value)">
+        <div class="slider-hints"><span>80 zł</span><span>1 000 zł</span></div>
+      </div>
+
+      <div class="step-subtitle" style="margin-bottom:12px;">Jakie urządzenia używasz? <small>(opcjonalnie, zwiększa dokładność)</small></div>
+      <div class="devices-grid" id="devices">
+        <button class="device-btn" data-value="heat-pump" onclick="toggleDevice(this)">
+          <span class="device-icon">🌡️</span> Pompa ciepła
+        </button>
+        <button class="device-btn" data-value="ev" onclick="toggleDevice(this)">
+          <span class="device-icon">🚗</span> Auto elektryczne
+        </button>
+        <button class="device-btn" data-value="ac" onclick="toggleDevice(this)">
+          <span class="device-icon">❄️</span> Klimatyzacja
+        </button>
+        <button class="device-btn" data-value="none" onclick="toggleDevice(this)">
+          <span class="device-icon">🏠</span> Standardowe
+        </button>
+      </div>
+
+      <button class="btn-primary" onclick="nextStep(2)">Dalej →</button>
+      <button class="btn-secondary" onclick="prevStep(2)">← Wróć</button>
+    </div>
+
+    <!-- KROK 3 -->
+    <div class="step" id="step3">
+      <div class="step-title">Twój dom</div>
+      <div class="step-subtitle">Ostatnie pytania techniczne — wpływają na optymalną pojemność magazynu.</div>
+
+      <div class="step-subtitle" style="margin-bottom:12px;">Powierzchnia domu:</div>
+      <div class="options-grid" id="houseSize">
+        <button class="option-btn" data-value="small" onclick="selectOption(this, 'houseSize')">
+          <span class="option-icon">🏠</span>
+          <span class="option-label">do 80 m²</span>
+        </button>
+        <button class="option-btn" data-value="medium" onclick="selectOption(this, 'houseSize')">
+          <span class="option-icon">🏡</span>
+          <span class="option-label">80–150 m²</span>
+        </button>
+        <button class="option-btn" data-value="large" onclick="selectOption(this, 'houseSize')">
+          <span class="option-icon">🏘️</span>
+          <span class="option-label">150–250 m²</span>
+        </button>
+        <button class="option-btn" data-value="xlarge" onclick="selectOption(this, 'houseSize')">
+          <span class="option-icon">🏰</span>
+          <span class="option-label">powyżej 250 m²</span>
+        </button>
+      </div>
+
+      <div class="form-group" style="margin-top:4px;">
+        <label>Województwo (opcjonalnie)</label>
+        <select style="width:100%;border:2px solid var(--border);border-radius:10px;padding:12px 14px;font-size:0.9rem;font-family:'DM Sans',sans-serif;outline:none;background:white;"
+          onchange="calcData.region=this.value">
+          <option value="">-- wybierz --</option>
+          <option>dolnośląskie</option><option>kujawsko-pomorskie</option>
+          <option>lubelskie</option><option>lubuskie</option>
+          <option>łódzkie</option><option>małopolskie</option>
+          <option>mazowieckie</option><option>opolskie</option>
+          <option>podkarpackie</option><option>podlaskie</option>
+          <option>pomorskie</option><option>śląskie</option>
+          <option>świętokrzyskie</option><option>warmińsko-mazurskie</option>
+          <option>wielkopolskie</option><option>zachodniopomorskie</option>
+        </select>
+      </div>
+
+      <button class="btn-primary" onclick="nextStep(3)">Oblicz moją dotację →</button>
+      <button class="btn-secondary" onclick="prevStep(3)">← Wróć</button>
+    </div>
+
+    <!-- KROK 4 -->
+    <div class="step" id="step4">
+      <div class="step-title">Prawie gotowe!</div>
+      <div class="step-subtitle">Podaj dane kontaktowe — wyślemy Ci szczegółową analizę i połączymy z instalatorem z Twojego regionu.</div>
+
+      <div class="form-group">
+        <label>Imię *</label>
+        <input type="text" id="fieldName" placeholder="np. Jan" />
+      </div>
+      <div class="form-group">
+        <label>Numer telefonu *</label>
+        <input type="tel" id="fieldPhone" placeholder="np. 600 100 200" maxlength="11" />
+      </div>
+      <div class="form-group">
+        <label>Kod pocztowy *</label>
+        <input type="text" id="fieldZip" placeholder="np. 00-001" maxlength="6" />
+      </div>
+
+      <div class="consent-box">
+        <div class="consent-item">
+          <input type="checkbox" id="consent1" />
+          <label for="consent1">
+            <strong>Zgoda na kontakt *</strong><br>
+            Wyrażam zgodę na przekazanie moich danych partnerom handlowym z branży OZE w celu przedstawienia oferty dotyczącej magazynów energii i kontakt drogą telefoniczną i elektroniczną. <a href="#" style="color:var(--green);">Lista partnerów</a>.
+          </label>
+        </div>
+        <div class="consent-item">
+          <input type="checkbox" id="consent2" />
+          <label for="consent2">
+            Wyrażam zgodę na przetwarzanie moich danych osobowych przez SprawdzDotacje.pl w celu przygotowania analizy dotacji OZE. Zgoda dobrowolna, odwołalna w każdej chwili.
+          </label>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="submitForm()">
+        🔍 Sprawdź moją dotację bezpłatnie
+      </button>
+      <button class="btn-secondary" onclick="prevStep(4)">← Wróć</button>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading-screen" id="loadingScreen">
+      <div class="spinner"></div>
+      <div class="loading-text">Analizuję Twój profil energetyczny...</div>
+      <div class="loading-sub">Sprawdzam kwalifikowalność do programów 2026</div>
+    </div>
+
+    <!-- WYNIKI -->
+    <div class="results-screen" id="resultsScreen">
+      <div class="results-header">
+        <div class="check">✅</div>
+        <div class="results-name" id="resultsName">Twoja analiza jest gotowa</div>
+        <div class="results-sub">Wyniki dla Twojej instalacji · Program PME 2026</div>
+      </div>
+      <div class="results-body">
+
+        <div class="qualify-badge">
+          <div class="q-icon">🏆</div>
+          <div class="q-text" id="qualifyText">Kwalifikujesz się do dotacji! Możesz otrzymać dofinansowanie w ramach Przydomowych Magazynów Energii 2026.</div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-icon green">💰</div>
+          <div>
+            <div class="result-label">Szacowana kwota dotacji</div>
+            <div class="result-value highlight" id="resGrant">–</div>
+            <div class="result-note">PME 2026 + ew. ulga termomodernizacyjna</div>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-icon yellow">⚡</div>
+          <div>
+            <div class="result-label">Dodatkowe oszczędności rocznie dzięki magazynowi</div>
+            <div class="result-value" id="resSavings">–</div>
+            <div class="result-note">vs. instalacja PV bez magazynu</div>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-icon blue">🔋</div>
+          <div>
+            <div class="result-label">Rekomendowana pojemność magazynu</div>
+            <div class="result-value" id="resBattery">–</div>
+            <div class="result-note">dostosowana do Twojego zużycia</div>
+          </div>
+        </div>
+
+        <div class="roi-compare">
+          <div class="roi-item">
+            <div class="roi-label">Zwrot BEZ dotacji</div>
+            <div class="roi-val" id="resRoiNo">–</div>
+          </div>
+          <div class="roi-divider">→</div>
+          <div class="roi-item">
+            <div class="roi-label">Zwrot Z dotacją</div>
+            <div class="roi-val accent" id="resRoiYes">–</div>
+          </div>
+        </div>
+
+        <div class="cta-section">
+          <button class="btn-primary" onclick="alert('Dziękujemy! Instalator skontaktuje się z Tobą w ciągu 24h.')">
+            📞 Chcę bezpłatną wycenę instalatora
+          </button>
+          <p>Twoje dane zostały przesłane. Instalator z Twojego regionu skontaktuje się w ciągu 24 godzin. Bez zobowiązań.</p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- INFO SECTION -->
+<div class="info-section">
+  <div class="trust-bar">
+    <div class="trust-title">Narzędzie niezależne od firm instalatorskich</div>
+    <div class="trust-items">
+      <div class="trust-item">🔒 Dane szyfrowane</div>
+      <div class="trust-item">📋 Zgodne z RODO</div>
+      <div class="trust-item">🆓 Bezpłatne</div>
+      <div class="trust-item">🏛️ Dane z NFOŚiGW</div>
+    </div>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="info-icon">🔋</div>
+      <div class="info-title">Magazyn energii</div>
+      <div class="info-text">Zwiększa autokonsumpcję z PV z 25% do nawet 70%, redukując rachunki za prąd.</div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">💶</div>
+      <div class="info-title">Do 16 000 zł dotacji</div>
+      <div class="info-text">Program PME 2026 oferuje do 800 zł/kWh pojemności, maks. 30% kosztów instalacji.</div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">📉</div>
+      <div class="info-title">Ulga podatkowa</div>
+      <div class="info-text">Ulga termomodernizacyjna pozwala odliczyć koszty od podatku PIT — nawet 32% zwrotu.</div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon">⏱️</span></div>
+      <div class="info-title">Działaj teraz</div>
+      <div class="info-text">Budżet programu PME 2026 jest ograniczony. Im szybciej złożysz wniosek, tym lepiej.</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>SprawdzDotacje.pl</strong> — niezależne narzędzie doradztwa energetycznego<br />
+  Wyniki mają charakter szacunkowy i nie stanowią oferty handlowej.<br />
+  Dokładna analiza wymaga weryfikacji przez certyfikowanego instalatora.<br /><br />
+  kontakt@sprawdzdotacje.pl · © 2026 SprawdzDotacje.pl
+</footer>
+
+<script>
+  // === DANE KALKULATORA ===
+  const calcData = {
+    pvStatus: null,
+    pvPower: 6,
+    billingSystem: null,
+    monthlyBill: 350,
+    devices: [],
+    houseSize: null,
+    region: null,
+    name: '',
+    phone: '',
+    zip: ''
+  };
+
+  let currentStep = 1;
+
+  // === WYBÓR OPCJI ===
+  function selectOption(btn, groupId) {
+    const group = document.getElementById(groupId);
+    group.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    calcData[groupId === 'pvStatus' ? 'pvStatus' :
+             groupId === 'billingSystem' ? 'billingSystem' :
+             groupId === 'houseSize' ? 'houseSize' : groupId] = btn.dataset.value;
+
+    if (groupId === 'pvStatus') {
+      const pvGroup = document.getElementById('pvPowerGroup');
+      pvGroup.style.display = (btn.dataset.value === 'yes') ? 'block' : 'none';
+    }
+  }
+
+  function toggleDevice(btn) {
+    btn.classList.toggle('selected');
+    const val = btn.dataset.value;
+    if (btn.classList.contains('selected')) {
+      if (!calcData.devices.includes(val)) calcData.devices.push(val);
+    } else {
+      calcData.devices = calcData.devices.filter(d => d !== val);
+    }
+  }
+
+  // === NAWIGACJA ===
+  function nextStep(from) {
+    if (from === 4) return;
+    document.getElementById('step' + from).classList.remove('active');
+    currentStep = from + 1;
+    document.getElementById('step' + currentStep).classList.add('active');
+    updateProgress();
+  }
+
+  function prevStep(from) {
+    document.getElementById('step' + from).classList.remove('active');
+    currentStep = from - 1;
+    document.getElementById('step' + currentStep).classList.add('active');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const pct = (currentStep / 4) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressText').textContent = 'Krok ' + currentStep + ' z 4';
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById('dot' + i);
+      dot.className = 'step-dot';
+      if (i < currentStep) dot.classList.add('done');
+      else if (i === currentStep) dot.classList.add('active');
+    }
+  }
+
+  // === WALIDACJA TELEFONU ===
+  function validatePhone(phone) {
+    const clean = phone.replace(/\s/g, '');
+    return /^(\+48)?[4-9]\d{8}$/.test(clean);
+  }
+
+  function validateZip(zip) {
+    return /^\d{2}-?\d{3}$/.test(zip);
+  }
+
+  // === OBLICZENIA ===
+  function calculate() {
+    const PRICE_KWH = 1.12;
+    const bill = calcData.monthlyBill;
+    const yearlyUsage = (bill * 12) / PRICE_KWH;
+    const pvPower = calcData.pvPower || 6;
+    const pvProduction = pvPower * 950;
+
+    const hasHeatPump = calcData.devices.includes('heat-pump');
+    const hasEV = calcData.devices.includes('ev');
+
+    let autoWithout = 0.28;
+    let autoWith = 0.62;
+    if (hasHeatPump) { autoWithout += 0.04; autoWith += 0.08; }
+    if (hasEV) { autoWithout += 0.02; autoWith += 0.06; }
+    autoWith = Math.min(autoWith, 0.80);
+
+    const savingsWithout = Math.min(pvProduction, yearlyUsage) * autoWithout * PRICE_KWH;
+    const savingsWith = Math.min(pvProduction, yearlyUsage) * autoWith * PRICE_KWH;
+    const extraSavings = savingsWith - savingsWithout;
+
+    const batteryKwh = Math.round(pvPower * 1.2 * 2) / 2;
+    const batteryCost = batteryKwh * 2600;
+
+    const maxGrant = calcData.billingSystem === 'net-metering' ? 8000 : 16000;
+    const grantCalc = Math.min(batteryKwh * 800, batteryCost * 0.30, maxGrant);
+    const grant = Math.round(grantCalc / 100) * 100;
+
+    const pitDeduction = (batteryCost - grant) * 0.24;
+    const totalSupport = grant + pitDeduction;
+    const netCost = batteryCost - totalSupport;
+
+    const roiWithout = extraSavings > 0 ? (batteryCost / extraSavings).toFixed(1) : '∞';
+    const roiWith = extraSavings > 0 ? (netCost / extraSavings).toFixed(1) : '∞';
+
+    return {
+      grant: Math.round(grant),
+      extraSavings: Math.round(extraSavings),
+      batteryKwh,
+      roiWithout,
+      roiWith
+    };
+  }
+
+  // === SUBMIT ===
+  function submitForm() {
+    const name = document.getElementById('fieldName').value.trim();
+    const phone = document.getElementById('fieldPhone').value.trim();
+    const zip = document.getElementById('fieldZip').value.trim();
+    const c1 = document.getElementById('consent1').checked;
+    const c2 = document.getElementById('consent2').checked;
+
+    let valid = true;
+
+    if (!name) {
+      document.getElementById('fieldName').classList.add('error');
+      valid = false;
+    } else {
+      document.getElementById('fieldName').classList.remove('error');
+    }
+
+    if (!validatePhone(phone)) {
+      document.getElementById('fieldPhone').classList.add('error');
+      valid = false;
+    } else {
+      document.getElementById('fieldPhone').classList.remove('error');
+    }
+
+    if (!validateZip(zip)) {
+      document.getElementById('fieldZip').classList.add('error');
+      valid = false;
+    } else {
+      document.getElementById('fieldZip').classList.remove('error');
+    }
+
+    if (!c1 || !c2) {
+      alert('Prosimy o zaznaczenie wymaganych zgód.');
+      valid = false;
+    }
+
+    if (!valid) return;
+
+    calcData.name = name;
+    calcData.phone = phone;
+    calcData.zip = zip;
+
+    document.getElementById('step4').classList.remove('active');
+    document.getElementById('loadingScreen').classList.add('active');
+
+    // Symulacja ładowania
+    setTimeout(() => {
+      showResults(name);
+    }, 2500);
+  }
+
+  function showResults(name) {
+    document.getElementById('loadingScreen').classList.remove('active');
+    document.getElementById('resultsScreen').classList.add('active');
+    document.getElementById('progressBar').style.width = '100%';
+    document.getElementById('progressText').textContent = '✅ Analiza gotowa';
+
+    const r = calculate();
+
+    document.getElementById('resultsName').textContent = name + ', Twoja analiza jest gotowa';
+    document.getElementById('resGrant').textContent = 'do ' + r.grant.toLocaleString('pl-PL') + ' zł';
+    document.getElementById('resSavings').textContent = r.extraSavings.toLocaleString('pl-PL') + ' zł / rok';
+    document.getElementById('resBattery').textContent = r.batteryKwh + ' kWh';
+    document.getElementById('resRoiNo').textContent = r.roiWithout + ' lat';
+    document.getElementById('resRoiYes').textContent = r.roiWith + ' lat';
+
+    if (calcData.pvStatus === 'no') {
+      document.getElementById('qualifyText').textContent =
+        'Bez aktualnej instalacji PV dotacja na sam magazyn jest ograniczona. Zalecamy wycenę kompletu PV + magazyn — dofinansowanie może wynieść nawet 28 000 zł łącznie.';
+    }
+
+    // Wyślij dane (placeholder — podpinamy Make.com)
+    sendLead({
+      name: calcData.name,
+      phone: calcData.phone,
+      zip: calcData.zip,
+      pvStatus: calcData.pvStatus,
+      pvPower: calcData.pvPower,
+      billingSystem: calcData.billingSystem,
+      monthlyBill: calcData.monthlyBill,
+      devices: calcData.devices.join(', '),
+      houseSize: calcData.houseSize,
+      grant: r.grant,
+      savings: r.extraSavings,
+      battery: r.batteryKwh,
+      timestamp: new Date().toISOString(),
+      source: 'sprawdzdotacje.pl'
+    });
+  }
+
+  async function sendLead(data) {
+    // WEBHOOK_URL — podmień na URL webhooka z Make.com
+    const WEBHOOK_URL = 'WSTAW_URL_WEBHOOKA_TUTAJ';
+    if (WEBHOOK_URL === 'WSTAW_URL_WEBHOOKA_TUTAJ') return; // placeholder
+    try {
+      await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+    } catch(e) { console.log('Webhook error:', e); }
+  }
+</script>
+</body>
+</html>
